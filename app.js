@@ -150,9 +150,9 @@ function bindEvents() {
       date: formData.get("date"),
     });
 
-    persistAndRender();
     elements.transactionForm.reset();
     elements.dateInput.valueAsDate = new Date();
+    persistAndRender();
   });
 
   elements.budgetForm.addEventListener("submit", (event) => {
@@ -166,8 +166,8 @@ function bindEvents() {
     }
 
     state.budgets[category] = limit;
-    persistAndRender();
     elements.budgetForm.reset();
+    persistAndRender();
   });
 
   elements.transactionList.addEventListener("click", (event) => {
@@ -206,7 +206,7 @@ function loadState() {
 
   if (!savedState) {
     return {
-      transactions: buildSampleTransactions(),
+      transactions: [],
       budgets: { ...defaultBudgets },
     };
   }
@@ -222,7 +222,7 @@ function loadState() {
     };
   } catch {
     return {
-      transactions: buildSampleTransactions(),
+      transactions: [],
       budgets: { ...defaultBudgets },
     };
   }
@@ -255,6 +255,7 @@ function populateCategoryOptions() {
 
 function renderSummary() {
   const totals = calculateTotals(state.transactions);
+  const currentMonthTotals = calculateTotals(getCurrentMonthTransactions());
   const savingsRate = totals.income > 0 ? (totals.balance / totals.income) * 100 : 0;
   const clampedSavingsRate = Math.max(savingsRate, 0);
   const healthScore = calculateHealthScore(totals, clampedSavingsRate);
@@ -264,10 +265,10 @@ function renderSummary() {
   elements.netBalance.textContent = formatCurrency(totals.balance);
   elements.savingsRate.textContent = `${clampedSavingsRate.toFixed(1)}%`;
   elements.healthScore.textContent = `${healthScore}/100`;
-  elements.heroNet.textContent = formatCurrency(totals.balance);
+  elements.heroNet.textContent = formatCurrency(currentMonthTotals.balance);
   elements.heroDetail.textContent =
-    totals.income > 0
-      ? `${formatCurrency(totals.income)} in, ${formatCurrency(totals.expenses)} out`
+    currentMonthTotals.income > 0
+      ? `${formatCurrency(currentMonthTotals.income)} in, ${formatCurrency(currentMonthTotals.expenses)} out`
       : "Add income and expenses to calculate your trend.";
 }
 
@@ -289,7 +290,7 @@ function renderTransactions() {
         <li class="transaction-item">
           <div>
             <strong>${escapeHtml(transaction.description)}</strong>
-            <span>${escapeHtml(transaction.category)} · ${formatDate(transaction.date)}</span>
+            <span>${escapeHtml(transaction.category)} - ${formatDate(transaction.date)}</span>
           </div>
           <div class="transaction-actions">
             <strong class="${amountClass}">${sign}${formatCurrency(transaction.amount)}</strong>
