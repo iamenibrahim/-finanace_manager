@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Finance Manager</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header id="top" class="hero">
+        <nav class="nav" aria-label="Primary navigation">
+          <a class="brand" href="#top" aria-label="Finance Manager home">
+            <span class="brand-mark" aria-hidden="true">$</span>
+            <span>Finance Manager</span>
+          </a>
+          <div class="nav-links">
+            <a href="#dashboard">Dashboard</a>
+            <a href="#transactions">Transactions</a>
+            <a href="#budget">Budget</a>
+          </div>
+        </nav>
+
+        <section class="hero-grid" aria-labelledby="hero-title">
+          <div class="hero-card">
+            <p class="eyebrow">Personal finance, made visible</p>
+            <h1 id="hero-title">Track income, expenses, and financial health over time.</h1>
+            <p class="hero-copy">
+              Log transactions, compare spending against monthly budget categories, and
+              use the cash flow chart to spot trends. Your data stays in this browser.
+            </p>
+            <div class="hero-actions">
+              <a class="button primary" href="#transactions">Add a transaction</a>
+              <button id="load-demo" class="button secondary" type="button">Load demo data</button>
+            </div>
+          </div>
+
+          <aside class="snapshot" aria-label="Current monthly net cash flow">
+            <span>This month</span>
+            <strong id="hero-net">$0.00</strong>
+            <p id="hero-detail">Add income and expenses to begin.</p>
+          </aside>
+        </section>
+      </header>
+
+      <main>
+        <section id="dashboard" class="section" aria-labelledby="dashboard-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Dashboard</p>
+              <h2 id="dashboard-title">Financial health at a glance</h2>
+            </div>
+            <button id="clear-data" class="button danger" type="button">Clear all data</button>
+          </div>
+
+          <div class="cards" aria-label="Finance summary">
+            <article class="card">
+              <span>Total income</span>
+              <strong id="total-income">$0.00</strong>
+              <p>All recorded income.</p>
+            </article>
+            <article class="card">
+              <span>Total expenses</span>
+              <strong id="total-expenses">$0.00</strong>
+              <p>All recorded expenses.</p>
+            </article>
+            <article class="card">
+              <span>Net balance</span>
+              <strong id="net-balance">$0.00</strong>
+              <p>Income minus expenses.</p>
+            </article>
+            <article class="card">
+              <span>Savings rate</span>
+              <strong id="savings-rate">0.0%</strong>
+              <p>Net balance as a share of income.</p>
+            </article>
+            <article class="card">
+              <span>Health score</span>
+              <strong id="health-score">0/100</strong>
+              <p>Rewards positive cash flow and controlled spending.</p>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel chart-panel">
+              <div class="panel-heading">
+                <div>
+                  <h3>Monthly cash flow</h3>
+                  <p>Income and expenses grouped by month.</p>
+                </div>
+              </div>
+              <canvas
+                id="cash-flow-chart"
+                width="900"
+                height="360"
+                role="img"
+                aria-label="Bar chart of monthly income and expenses"
+              ></canvas>
+            </article>
+
+            <article class="panel">
+              <div class="panel-heading">
+                <div>
+                  <h3>Spending by category</h3>
+                  <p>Your largest expense categories.</p>
+                </div>
+              </div>
+              <ul id="category-list" class="category-list" aria-live="polite"></ul>
+            </article>
+          </div>
+        </section>
+
+        <section id="transactions" class="section split" aria-labelledby="transactions-title">
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Transaction entry</p>
+                <h2 id="transactions-title">Add income or expense</h2>
+              </div>
+            </div>
+            <form id="transaction-form" class="transaction-form">
+              <label>
+                Description
+                <input id="description" name="description" type="text" placeholder="Paycheck, rent, groceries" required />
+              </label>
+
+              <div class="form-row">
+                <label>
+                  Amount
+                  <input id="amount" name="amount" type="number" min="0.01" step="0.01" placeholder="125.00" required />
+                </label>
+                <label>
+                  Type
+                  <select id="type" name="type">
+                    <option value="expense">Expense</option>
+                    <option value="income">Income</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="form-row">
+                <label>
+                  Category
+                  <select id="category" name="category"></select>
+                </label>
+                <label>
+                  Date
+                  <input id="date" name="date" type="date" required />
+                </label>
+              </div>
+
+              <button class="button primary full" type="submit">Save transaction</button>
+            </form>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Ledger</p>
+                <h2>Recent transactions</h2>
+              </div>
+            </div>
+            <ul id="transaction-list" class="transaction-list" aria-live="polite"></ul>
+          </article>
+        </section>
+
+        <section id="budget" class="section" aria-labelledby="budget-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Budget guide</p>
+              <h2 id="budget-title">Suggested monthly categories</h2>
+            </div>
+            <p class="section-note">
+              Based on common budgeting guidance: cover essentials, protect savings and debt goals,
+              then monitor flexible spending.
+            </p>
+          </div>
+
+          <form id="budget-form" class="budget-form">
+            <label>
+              Category
+              <select id="budget-category" name="budget-category"></select>
+            </label>
+            <label>
+              Monthly limit
+              <input id="budget-limit" name="budget-limit" type="number" min="0" step="1" placeholder="500" required />
+            </label>
+            <button class="button secondary" type="submit">Update budget</button>
+          </form>
+
+          <div id="budget-list" class="budget-list" aria-live="polite"></div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <p>Data is saved to localStorage in this browser. No account, backend, or paid external API is required.</p>
+      </footer>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
